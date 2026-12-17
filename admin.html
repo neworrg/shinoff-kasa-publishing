@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Каса · Ціни та касири</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3EFE6;--card:#fff;--ink:#24201A;--muted:#7A7264;--line:#DED7C8;--accent:#D93A16;--ok:#1B7A46;--soft:#EFE9DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Inter,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px 70px}
+.top{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.logo{font:700 17px Bitter}
+.logo i{font-style:normal;color:var(--accent)}
+.top a{margin-left:auto;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;text-decoration:none;color:var(--ink)}
+h1{font:700 22px Bitter;margin:14px 0 4px}
+.tabs{display:flex;gap:6px;margin:14px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:13px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.group{margin-top:16px}
+.group h2{font:600 12px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.row{display:grid;grid-template-columns:1.4fr 1fr 96px auto;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-bottom:6px}
+.row input[type=text],.row input[type=number],.row select{border:1px solid var(--line);border-radius:8px;padding:8px 9px;font:14px Inter;width:100%}
+.row input[type=number]{text-align:right}
+.row .off{opacity:.45}
+.row .sw{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted);white-space:nowrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.card h3{margin:0 0 10px;font:700 16px Bitter}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+label.f input,label.f select{width:100%;margin-top:4px;border:1px solid var(--line);border-radius:9px;padding:11px;font:15px Inter;text-transform:none;letter-spacing:0;color:var(--ink)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:11px;padding:12px 16px;font:700 14px Bitter;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+.msg{margin-top:10px;font-size:13px;min-height:18px;color:var(--ok)}
+.msg.err{color:#8E2A1F}
+.loading{color:var(--muted);padding:20px 0}
+.deny{background:#FBEDEA;color:#8E2A1F;border-radius:12px;padding:14px;margin-top:14px;font-size:14px}
+@media(max-width:620px){.row{grid-template-columns:1fr 90px}.row .sw{display:none}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">Каса <i>·</i> налаштування</div>
+    <a href="index.html">← Каса</a>
+  </div>
+
+  <h1>Ціни та касири</h1>
+  <div id="loading" class="loading">Завантаження…</div>
+  <div id="deny" class="deny hidden" style="display:none">Ця сторінка лише для власника. Увійдіть у касі PIN-кодом власника.</div>
+
+  <div id="content" style="display:none">
+    <div class="tabs">
+      <button id="tabProd" class="on">Товари й ціни</button>
+      <button id="tabCash">Касири</button>
+    </div>
+
+    <section id="secProd">
+      <div id="prodList"></div>
+      <div class="card">
+        <h3>Додати позицію</h3>
+        <div class="grid2">
+          <label class="f">Назва<input id="npName" placeholder="Наприклад: R18–R20 · комплект"></label>
+          <label class="f">Ціна (₴)<input id="npPrice" type="number" min="0" step="5" placeholder="480"></label>
+          <label class="f">Опис<input id="npDescr" placeholder="що входить"></label>
+          <label class="f">Група<select id="npGroup"></select></label>
+        </div>
+        <div style="margin-top:12px"><button class="btn" id="npAdd">Додати</button></div>
+        <div class="msg" id="prodMsg"></div>
+      </div>
+    </section>
+
+    <section id="secCash" style="display:none">
+      <div id="cashList"></div>
+      <div class="card">
+        <h3>Додати касира</h3>
+        <div class="grid2">
+          <label class="f">Імʼя<input id="ncName" placeholder="Олена"></label>
+          <label class="f">PIN (4–8 цифр)<input id="ncPin" inputmode="numeric" placeholder="1234"></label>
+          <label class="f">Точка<select id="ncPoint"></select></label>
+          <label class="f">Роль<select id="ncRole"><option value="cashier">Касир</option><option value="owner">Власник</option></select></label>
+        </div>
+        <div style="margin-top:12px"><button class="btn" id="ncAdd">Додати</button></div>
+        <div class="msg" id="cashMsg"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="demo-api.js"></script>
+<script>
+(() => {
+  const token = localStorage.getItem('kasa_session') || '';
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      method: opts.method || 'GET',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || ('Помилка ' + res.status)); e.status = res.status; throw e; }
+    return data;
+  }
+
+  let state = { products: [], groups: [], cashiers: [], points: [] };
+
+  function msg(el, text, ok = true) {
+    const n = $(el); n.textContent = text; n.className = 'msg' + (ok ? '' : ' err');
+    clearTimeout(msg._t); msg._t = setTimeout(() => { n.textContent = ''; }, 2500);
+  }
+
+  function drawProducts() {
+    $('#prodList').innerHTML = state.groups.map((g) => {
+      const items = state.products.filter((p) => p.group_id === g.id);
+      if (!items.length) return '';
+      return `<div class="group"><h2>${esc(g.name)}</h2>${items.map((p) => `
+        <div class="row" data-id="${p.id}">
+          <input type="text" data-f="name" value="${esc(p.name)}">
+          <input type="text" data-f="descr" value="${esc(p.descr || '')}">
+          <input type="number" data-f="price" min="0" step="5" value="${p.price}">
+          <label class="sw"><input type="checkbox" data-f="active" ${p.active ? 'checked' : ''}> акт.</label>
+        </div>`).join('')}</div>`;
+    }).join('') || '<div class="loading">Позицій ще немає</div>';
+  }
+
+  function drawCashiers() {
+    $('#cashList').innerHTML = state.cashiers.map((c) => `
+      <div class="row" data-cid="${c.id}" style="grid-template-columns:1.2fr 1fr 1fr auto">
+        <input type="text" data-f="name" value="${esc(c.name)}">
+        <select data-f="point_id">${state.points.map((p) => `<option value="${p.id}" ${p.id === c.point_id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+        <input type="text" data-f="pin" placeholder="новий PIN" inputmode="numeric">
+        <span class="sw">${c.role === 'owner' ? 'власник' : 'касир'}</span>
+      </div>`).join('') || '<div class="loading">Касирів ще немає</div>';
+  }
+
+  async function saveProduct(row) {
+    const id = Number(row.dataset.id);
+    const body = {
+      id,
+      name: row.querySelector('[data-f=name]').value.trim(),
+      descr: row.querySelector('[data-f=descr]').value.trim(),
+      price: Number(row.querySelector('[data-f=price]').value),
+      active: row.querySelector('[data-f=active]').checked ? 1 : 0
+    };
+    try {
+      await api('/api/admin/products', { method: 'POST', body: { ...body, group_id: state.products.find((p) => p.id === id).group_id } });
+      const cur = state.products.find((p) => p.id === id);
+      Object.assign(cur, body);
+      msg('#prodMsg', 'Збережено: ' + body.name);
+    } catch (e) { msg('#prodMsg', e.message, false); }
+  }
+
+  async function loadAll() {
+    const [pr, ca] = await Promise.all([api('/api/admin/products'), api('/api/admin/cashiers')]);
+    state.products = pr.products; state.groups = pr.groups;
+    state.cashiers = ca.cashiers; state.points = ca.points;
+    $('#npGroup').innerHTML = state.groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+    $('#ncPoint').innerHTML = state.points.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+    drawProducts(); drawCashiers();
+  }
+
+  $('#npAdd').addEventListener('click', async () => {
+    try {
+      await api('/api/admin/products', {
+        method: 'POST',
+        body: {
+          name: $('#npName').value, descr: $('#npDescr').value,
+          price: Number($('#npPrice').value), group_id: Number($('#npGroup').value)
+        }
+      });
+      $('#npName').value = ''; $('#npDescr').value = ''; $('#npPrice').value = '';
+      await loadAll();
+      msg('#prodMsg', 'Позицію додано');
+    } catch (e) { msg('#prodMsg', e.message, false); }
+  });
+
+  $('#ncAdd').addEventListener('click', async () => {
+    try {
+      await api('/api/admin/cashiers', {
+        method: 'POST',
+        body: { name: $('#ncName').value, pin: $('#ncPin').value, point_id: Number($('#ncPoint').value), role: $('#ncRole').value }
+      });
+      $('#ncName').value = ''; $('#ncPin').value = '';
+      await loadAll();
+      msg('#cashMsg', 'Касира додано');
+    } catch (e) { msg('#cashMsg', e.message, false); }
+  });
+
+  document.addEventListener('change', async (e) => {
+    const row = e.target.closest('.row[data-id]'); if (row) return saveProduct(row);
+    const crow = e.target.closest('.row[data-cid]');
+    if (crow && e.target.dataset.f === 'pin' && e.target.value) {
+      const id = Number(crow.dataset.cid);
+      const cur = state.cashiers.find((c) => c.id === id);
+      try {
+        await api('/api/admin/cashiers', {
+          method: 'POST',
+          body: { id, name: crow.querySelector('[data-f=name]').value.trim(), point_id: Number(crow.querySelector('[data-f=point_id]').value), pin: e.target.value, role: cur.role, active: cur.active }
+        });
+        e.target.value = '';
+        msg('#cashMsg', 'PIN оновлено');
+      } catch (err) { msg('#cashMsg', err.message, false); }
+    }
+  });
+
+  $('#tabProd').addEventListener('click', () => {
+    $('#tabProd').classList.add('on'); $('#tabCash').classList.remove('on');
+    $('#secProd').style.display = ''; $('#secCash').style.display = 'none';
+  });
+  $('#tabCash').addEventListener('click', () => {
+    $('#tabCash').classList.add('on'); $('#tabProd').classList.remove('on');
+    $('#secCash').style.display = ''; $('#secProd').style.display = 'none';
+  });
+
+  (async () => {
+    try {
+      const who = await api('/api/whoami');
+      if (who.cashier.role !== 'owner') {
+        $('#loading').style.display = 'none';
+        $('#deny').style.display = 'block';
+        return;
+      }
+      await loadAll();
+      $('#loading').style.display = 'none';
+      $('#content').style.display = 'block';
+    } catch (e) {
+      $('#loading').style.display = 'none';
+      $('#deny').style.display = 'block';
+      $('#deny').textContent = e.message === 'Потрібно увійти' ? 'Спочатку увійдіть у касі (PIN власника), потім повертайтесь сюди.' : e.message;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

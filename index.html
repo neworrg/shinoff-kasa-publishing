@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Каса · ШинOFF</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F3EFE6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3EFE6;--card:#fff;--ink:#24201A;--muted:#7A7264;--line:#DED7C8;--accent:#D93A16;--ok:#1B7A46;--soft:#EFE9DC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.45 Inter,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hidden{display:none !important}
+.demo{background:#24201A;color:#F3EFE6;font-size:11.5px;letter-spacing:.04em;text-align:center;padding:6px 10px}
+.demo b{color:#FFB4A0}
+/* логин */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:320px;text-align:center}
+.login h1{font:700 22px Bitter;margin:0 0 4px}
+.login p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.pin-dots{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.pin-dots i{width:14px;height:14px;border-radius:50%;border:1px solid var(--line);background:#fff}
+.pin-dots i.on{background:var(--ink);border-color:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 0;font:600 18px Bitter}
+.pad button:active{background:var(--soft)}
+.login .err{color:#8E2A1F;font-size:12.5px;min-height:18px;margin-top:8px}
+/* каркас */
+.hdr{position:sticky;top:0;z-index:20;background:var(--paper)}
+.top{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:700 17px Bitter}
+.logo i{font-style:normal;color:var(--accent)}
+.who{font-size:12px;color:var(--muted);line-height:1.25}
+.who b{display:block;color:var(--ink);font:600 13px Inter}
+.spacer{flex:1}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:12.5px;background:#fff;text-decoration:none;color:var(--ink)}
+.ghost:hover{border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:1fr 400px;height:calc(100dvh - var(--hh,88px))}
+.cat{padding:14px 14px 24px;min-width:0;overflow:auto}
+.search input{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font:15px Inter;background:#fff;margin-bottom:10px}
+.search input:focus{outline:none;border-color:var(--ink)}
+.groups{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.groups::-webkit-scrollbar{display:none}
+.groups button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13px;color:#4A4438}
+.groups button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:104px}
+.card:active{transform:scale(.985)}
+.card b{font:600 14px/1.25 Inter}
+.card span{font-size:11.5px;color:var(--muted)}
+.card em{margin-top:auto;font:700 15px Bitter;font-style:normal}
+.cart{background:var(--card);border-left:1px solid var(--line);display:flex;flex-direction:column;height:100%;min-height:0}
+.cart h2{margin:0;padding:14px 16px 10px;font:700 15px Bitter;display:flex;align-items:center;gap:8px}
+.cart h2 u{text-decoration:none;color:var(--muted);font:12px Inter}
+.lines{flex:1;overflow:auto;padding:0 16px}
+.empty{color:var(--muted);font-size:13px;padding:18px 0}
+.line{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #EFE9DC}
+.line .nm{flex:1;min-width:0}
+.line .nm b{display:block;font:500 13.5px Inter;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.line .nm span{font-size:11.5px;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px}
+.qty button{width:26px;height:30px;font-size:15px;color:var(--muted)}
+.qty i{font-style:normal;font-size:13px;min-width:16px;text-align:center}
+.line em{font:600 13.5px Bitter;font-style:normal;min-width:64px;text-align:right}
+.sum{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;font-size:13.5px;color:#4A4438}
+.row b{color:var(--ink)}
+.disc{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
+.disc button{border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;background:#fff}
+.disc button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.disc input{width:52px;border:1px solid var(--line);border-radius:8px;padding:4px 6px;font:12.5px Inter;text-align:center}
+.total{display:flex;justify-content:space-between;align-items:baseline;font:700 24px Bitter;padding-top:4px}
+.pays{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pays button{border:1px solid var(--line);border-radius:11px;padding:10px 6px;font:600 13px Bitter;background:#fff}
+.pays button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pay{background:var(--accent);color:#fff;border-radius:12px;padding:15px;font:700 16px Bitter;width:100%}
+.pay:disabled{opacity:.45}
+.mbar{display:none}
+/* модалки */
+.modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .bd{position:absolute;inset:0;background:rgba(36,32,26,.5)}
+.modal .pn{position:relative;background:#fff;border-radius:16px;max-width:460px;width:100%;max-height:90vh;overflow:auto;padding:20px}
+.modal h3{margin:0 0 4px;font:700 19px Bitter}
+.ok-line{color:var(--ok);font:600 12.5px Inter;letter-spacing:.02em;text-transform:uppercase}
+.rcpt{border:1px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0;background:#FFFDF8;font:13px/1.45 ui-monospace,monospace}
+.rcpt .kv{display:flex;justify-content:space-between;gap:10px;padding:2px 0;font-size:12px;color:#4A4438}
+.rcpt .kv b{color:var(--ink);font-weight:500;text-align:right}
+.rcpt hr{border:0;border-top:1px dashed var(--line);margin:8px 0}
+.rcpt .it{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:2px 0}
+.rcpt .tot{display:flex;justify-content:space-between;font:700 16px Bitter;padding-top:6px}
+.act{display:grid;gap:8px;margin-top:14px}
+.act .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act button{border:1px solid var(--line);border-radius:11px;padding:12px;font:600 14px Bitter;background:#fff}
+.act button.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.18s;z-index:80}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.rlist .r{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #EFE9DC}
+.rlist .r div{flex:1;min-width:0}
+.rlist .r b{display:block;font:600 13.5px Bitter}
+.rlist .r span{font-size:11.5px;color:var(--muted)}
+.rlist .r .ret{border:1px solid #E0B4A9;color:#8E2A1F;border-radius:9px;padding:7px 10px;font-size:12px;background:#fff}
+.rlist .r .done{font-size:11.5px;color:var(--muted)}
+/* смена */
+.shift-closed{display:flex;align-items:center;justify-content:center;min-height:calc(100dvh - 120px);padding:20px}
+.shift-closed .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;max-width:420px}
+.shift-closed h2{font:700 20px Bitter;margin:0 0 6px}
+.shift-closed p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.btn-dark{background:var(--ink);color:#fff;border-radius:12px;padding:14px 20px;font:700 15px Bitter;width:100%}
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr;height:auto;min-height:calc(100dvh - var(--hh,88px))}
+  .cat{overflow:visible;padding-bottom:96px}
+  .layout > .cart{display:none}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:12px 16px;align-items:center;gap:10px;z-index:40}
+  .mbar div{flex:1;font-size:13px;color:#D8CFBF}
+  .mbar b{display:block;font:700 16px Bitter;color:#fff}
+  .mbar button{background:var(--accent);color:#fff;border-radius:11px;padding:12px 16px;font:700 14px Bitter}
+}
+@media print{
+  body *{visibility:hidden}
+  #printArea, #printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%;padding:0;font:12px/1.4 ui-monospace,monospace;color:#000;background:#fff}
+}
+#printArea{display:none}
+</style>
+</head>
+<body>
+<!-- ЛОГІН -->
+<section class="login" id="loginScreen">
+  <div class="box">
+    <h1>Каса</h1>
+    <p>Введіть PIN касира</p>
+    <div class="pin-dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad">
+      <button>1</button><button>2</button><button>3</button>
+      <button>4</button><button>5</button><button>6</button>
+      <button>7</button><button>8</button><button>9</button>
+      <button data-act="clear">C</button><button>0</button><button data-act="back">⌫</button>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </div>
+</section>
+
+<!-- СМЕНА ЗАКРЫТА -->
+<section class="shift-closed hidden" id="shiftClosed">
+  <div class="box">
+    <h2>Зміна закрита</h2>
+    <p id="closedInfo">Відкрийте зміну, щоб почати продажі</p>
+    <button class="btn-dark" id="openShiftBtn">Відкрити зміну</button>
+  </div>
+</section>
+
+<!-- КАССА -->
+<div id="app" class="hidden">
+  <div class="hdr" id="hdr">
+    <div class="demo" id="demoBar">ДЕМО-режим Checkbox · фіскалізація імітується</div>
+    <div class="top">
+      <div class="logo">КАСА <i>·</i> ШинOFF</div>
+      <div class="who"><b id="pointName">—</b><span id="cashierName">—</span></div>
+      <div class="spacer"></div>
+      <button class="ghost" id="xBtn">X-звіт</button>
+      <button class="ghost" id="zBtn">Закрити зміну</button>
+      <button class="ghost" id="rcptBtn">Чеки</button>
+      <a class="ghost hidden" id="adminLink" href="admin.html">Ціни</a>
+      <button class="ghost" id="logoutBtn">Вийти</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="cat">
+      <div class="search"><input id="q" placeholder="Пошук по каталогу" autocomplete="off"></div>
+      <div class="groups" id="groups"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <aside class="cart" id="cartDesktop">
+      <h2>Кошик <u id="cartCount">порожній</u></h2>
+      <div class="lines" id="lines"><div class="empty">Ще нічого не додано</div></div>
+      <div class="sum">
+        <div class="disc">Знижка <input id="discInput" data-disc type="number" min="0" max="100" value="0"> %</div>
+        <div class="row">Сума <b id="subtotal">0 ₴</b></div>
+        <div class="total">До сплати <b id="total">0 ₴</b></div>
+        <div class="pays" id="pays">
+          <button data-p="cash" class="on">Готівка</button>
+          <button data-p="card">Картка</button>
+        </div>
+        <button class="pay" id="payBtn" data-pay disabled>Провести чек</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mbar" id="mbar">
+    <div>Кошик<b id="mTotal">0 ₴</b></div>
+    <button id="mOpen">Оплатити</button>
+  </div>
+</div>
+
+<!-- мобильная корзина -->
+<div class="modal" id="cartModal">
+  <div class="bd" data-close></div>
+  <div class="pn" style="max-width:520px">
+    <h3>Кошик</h3>
+    <div class="lines" id="linesM" style="max-height:46vh"></div>
+    <div class="sum" id="sumM" style="padding:12px 0 0"></div>
+  </div>
+</div>
+
+<!-- чек -->
+<div class="modal" id="rcptModal">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <div class="ok-line" id="rcptKind">Чек проведено</div>
+    <h3 id="rcptTitle">Чек</h3>
+    <div class="rcpt" id="rcptBody"></div>
+    <div class="act">
+      <div class="row2">
+        <button id="rcptPrint">Друк</button>
+        <button data-close>Готово</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- чеки смены -->
+<div class="modal" id="listModal">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <h3>Чеки за зміну</h3>
+    <div class="rlist" id="rlist"></div>
+    <div class="act"><button class="main" data-close>Закрити</button></div>
+  </div>
+</div>
+
+<!-- X-звіт -->
+<div class="modal" id="xModal">
+  <div class="bd" data-close></div>
+  <div class="pn">
+    <div class="ok-line">Без закриття зміни</div>
+    <h3>X-звіт</h3>
+    <div class="rcpt" id="xBody"></div>
+    <div class="act"><button class="main" data-close>Закрити</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="printArea"></div>
+
+<script src="demo-api.js"></script>
+<script>
+(() => {
+  const LS = 'kasa_session';
+  const state = {
+    token: '', // демо: PIN питаємо щоразу після перезавантаження
+    cashier: null, point: null, shift: null,
+    receipts: [], catalog: null,
+    cart: [], group: '', q: '', payment: 'cash', discount: 0
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const money = (v) => new Intl.NumberFormat('uk-UA').format(v) + ' ₴';
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 1800); };
+
+  async function api(path, opts = {}) {
+    const res = await fetch(path, {
+      method: opts.method || 'GET',
+      headers: { 'Content-Type': 'application/json', ...(state.token ? { Authorization: 'Bearer ' + state.token } : {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401) { logout(true); throw new Error('Сесія закінчилась'); }
+    if (!res.ok) throw new Error(data.error || ('Помилка ' + res.status));
+    return data;
+  }
+
+  // ---------- PIN ----------
+  let pin = '';
+  function drawDots() {
+    [...$('#dots').children].forEach((el, i) => el.classList.toggle('on', i < pin.length));
+  }
+  $('#pad').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'clear') pin = '';
+    else if (act === 'back') pin = pin.slice(0, -1);
+    else if (pin.length < 4) pin += b.textContent.trim();
+    drawDots();
+    if (pin.length === 4) submitPin();
+  });
+  async function submitPin() {
+    $('#loginErr').textContent = '';
+    try {
+      const r = await api('/api/auth/login', { method: 'POST', body: { pin } });
+      state.token = r.token; localStorage.setItem(LS, r.token);
+      state.cashier = r.cashier; state.point = r.point;
+      applyMode(r.mode);
+      pin = ''; drawDots();
+      await enterApp(r.shift);
+    } catch (err) {
+      $('#loginErr').textContent = err.message;
+      pin = ''; drawDots();
+    }
+  }
+
+  function logout(silent) {
+    state.token = ''; localStorage.removeItem(LS);
+    state.cashier = null; state.shift = null; state.cart = [];
+    show('login'); 
+    if (!silent) toast('Вихід');
+  }
+
+  function applyMode(mode) {
+    const bar = document.getElementById('demoBar');
+    if (mode === 'real') {
+      bar.textContent = 'Checkbox підключено · фіскальні чеки';
+      bar.style.background = '#1B7A46';
+    } else {
+      bar.textContent = 'ДЕМО-режим Checkbox · фіскалізація імітується';
+      bar.style.background = '#24201A';
+    }
+  }
+
+  function show(which) {
+    $('#loginScreen').classList.toggle('hidden', which !== 'login');
+    $('#shiftClosed').classList.toggle('hidden', which !== 'closed');
+    $('#app').classList.toggle('hidden', which !== 'app');
+  }
+
+  // ---------- вход в приложение ----------
+  async function enterApp(shift) {
+    if (!state.catalog) state.catalog = await api('/api/catalog');
+    state.shift = shift;
+    $('#pointName').textContent = state.point.name;
+    $('#cashierName').textContent = state.cashier.name + (state.cashier.role === 'owner' ? ' · власник' : '');
+    $('#adminLink').classList.toggle('hidden', state.cashier.role !== 'owner');
+    if (!shift) { show('closed'); return; }
+    show('app');
+    await refreshShift();
+    drawCatalog();
+  }
+
+  async function refreshShift() {
+    const r = await api('/api/shift/current');
+    state.shift = r.shift;
+    state.receipts = r.receipts || [];
+    if (!state.shift) { show('closed'); return; }
+    drawCart();
+  }
+
+  $('#openShiftBtn').addEventListener('click', async () => {
+    try {
+      await api('/api/shift/open', { method: 'POST', body: {} });
+      show('app');
+      await refreshShift();
+      drawCatalog();
+      toast('Зміна відкрита');
+    } catch (e) { toast(e.message); }
+  });
+
+  // ---------- каталог ----------
+  const ALL = () => state.catalog.groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g.name })));
+  const findItem = (id) => ALL().find((i) => i.id === Number(id));
+
+  function drawGroups() {
+    $('#groups').innerHTML = [{ id: '', name: 'Усе' }, ...state.catalog.groups].map((g) =>
+      `<button data-g="${g.id}" class="${String(state.group) === String(g.id) ? 'on' : ''}">${esc(g.name)}</button>`).join('');
+  }
+  function drawGrid() {
+    const q = state.q.trim().toLowerCase();
+    let items = ALL();
+    if (state.group) items = items.filter((i) => i.group === state.catalog.groups.find((g) => String(g.id) === String(state.group)).name);
+    if (q) items = items.filter((i) => (i.name + ' ' + (i.descr || '')).toLowerCase().includes(q));
+    $('#grid').innerHTML = items.map((i) =>
+      `<button class="card" data-id="${i.id}"><b>${esc(i.name)}</b><span>${esc(i.descr || i.group)}</span><em>${money(i.price)}</em></button>`).join('')
+      || '<div class="empty">Нічого не знайдено</div>';
+  }
+  function drawCatalog() { drawGroups(); drawGrid(); drawCart(); }
+
+  // ---------- корзина ----------
+  const subtotal = () => state.cart.reduce((s, l) => { const it = findItem(l.id); return s + (it ? it.price * l.qty : 0); }, 0);
+  const total = () => Math.round(subtotal() * (1 - state.discount / 100));
+
+  function linesHtml() {
+    if (!state.cart.length) return '<div class="empty">Ще нічого не додано</div>';
+    return state.cart.map((l) => {
+      const it = findItem(l.id); if (!it) return '';
+      return `<div class="line">
+        <div class="nm"><b>${esc(it.name)}</b><span>${money(it.price)} × ${l.qty}</span></div>
+        <div class="qty"><button data-dec="${it.id}">−</button><i>${l.qty}</i><button data-inc="${it.id}">+</button></div>
+        <em>${money(it.price * l.qty)}</em>
+      </div>`;
+    }).join('');
+  }
+  function sumHtml(prefix) {
+    return `<div class="disc">Знижка <input type="number" min="0" max="100" value="${state.discount}" data-disc> %</div>
+      <div class="row">Сума <b>${money(subtotal())}</b></div>
+      <div class="total">До сплати <b>${money(total())}</b></div>
+      <div class="pays">${[['cash', 'Готівка'], ['card', 'Картка']].map(([k, t]) =>
+        `<button data-p="${k}" class="${state.payment === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <button class="pay" data-pay ${state.cart.length ? '' : 'disabled'}>Провести чек</button>`;
+  }
+  function drawCart() {
+    const count = state.cart.reduce((s, l) => s + l.qty, 0);
+    $('#cartCount').textContent = count ? count + ' поз.' : 'порожній';
+    $('#lines').innerHTML = linesHtml();
+    $('#linesM').innerHTML = linesHtml();
+    $('#subtotal').textContent = money(subtotal());
+    $('#total').textContent = money(total());
+    $('#payBtn').disabled = !state.cart.length;
+    $('#sumM').innerHTML = sumHtml('m');
+    $('#mTotal').textContent = money(total());
+    document.querySelectorAll('#pays button, #sumM .pays button').forEach((b) => b.classList.toggle('on', b.dataset.p === state.payment));
+    $('#discInput').value = state.discount;
+  }
+  function add(id) {
+    const line = state.cart.find((l) => l.id === Number(id));
+    if (line) line.qty = Math.min(99, line.qty + 1);
+    else state.cart.push({ id: Number(id), qty: 1 });
+    drawCart();
+  }
+  function dec(id) {
+    const line = state.cart.find((l) => l.id === Number(id)); if (!line) return;
+    line.qty -= 1;
+    if (line.qty <= 0) state.cart = state.cart.filter((l) => l.id !== Number(id));
+    drawCart();
+  }
+
+  // ---------- оплата ----------
+  async function pay() {
+    if (!state.cart.length) return;
+    const btn = $('#payBtn');
+    btn.disabled = true;
+    try {
+      const r = await api('/api/receipts', {
+        method: 'POST',
+        body: { items: state.cart.map((l) => ({ id: l.id, qty: l.qty })), discount: state.discount, payment: state.payment }
+      });
+      state.cart = []; state.discount = 0;
+      await refreshShift();
+      drawCart();
+      showReceipt(r.receipt, 'sale');
+    } catch (e) {
+      toast(e.message);
+      btn.disabled = false;
+    }
+  }
+
+  // ---------- чек ----------
+  const PAY = { cash: 'Готівка', card: 'Картка' };
+  function receiptHtml(r, title) {
+    const d = new Date(r.fiscal_date || r.created_at);
+    const dt = d.toLocaleDateString('uk-UA') + ' ' + d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+    return `
+      <div class="kv"><span>Фіскальний чек</span><b>${esc(r.fiscal_number || '—')}</b></div>
+      <div class="kv"><span>${title === 'return' ? 'Повернення' : 'Продаж'}</span><b>${dt}</b></div>
+      <div class="kv"><span>Точка</span><b>${esc(state.point.name)}</b></div>
+      <div class="kv"><span>Касир</span><b>${esc(state.cashier.name)}</b></div>
+      <hr>
+      ${r.items.map((l) => `<div class="it"><span>${esc(l.name)} × ${l.qty}</span><b>${money(l.sum)}</b></div>`).join('')}
+      <hr>
+      ${r.discount_pct ? `<div class="kv"><span>Знижка ${r.discount_pct}%</span><b></b></div>` : ''}
+      <div class="kv"><span>Оплата</span><b>${PAY[r.payment] || r.payment}</b></div>
+      <div class="tot"><span>До сплати</span><b>${money(r.total)}</b></div>`;
+  }
+
+  function showReceipt(r, kind) {
+    $('#rcptKind').textContent = kind === 'return' ? 'Повернення проведено' : 'Чек проведено';
+    $('#rcptTitle').textContent = kind === 'return' ? 'Чек повернення' : 'Чек';
+    $('#rcptBody').innerHTML = receiptHtml(r, kind);
+    openModal('#rcptModal');
+  }
+
+  function printReceipt() {
+    const body = $('#rcptBody').innerHTML;
+    $('#printArea').innerHTML = `<div style="font:12px/1.45 monospace">${body}</div>`;
+    $('#printArea').style.display = 'block';
+    window.print();
+    setTimeout(() => { $('#printArea').style.display = 'none'; }, 500);
+  }
+
+  // ---------- список чеков ----------
+  function drawList() {
+    const rows = state.receipts || [];
+    $('#rlist').innerHTML = rows.length ? rows.map((r) => `
+      <div class="r">
+        <div>
+          <b>${r.kind === 'return' ? '↩ Повернення' : 'Чек'} ${esc(r.fiscal_number || '')}</b>
+          <span>${new Date(r.created_at).toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' })} · ${PAY[r.payment] || r.payment} · ${r.items.length} поз.</span>
+        </div>
+        <b style="font-family:Bitter">${money(r.total)}</b>
+        ${r.kind === 'sale' && !r.returned
+          ? `<button class="ret" data-ret="${r.uuid}">Повернути</button>`
+          : `<span class="done">${r.returned ? 'повернено' : ''}</span>`}
+      </div>`).join('') : '<div class="empty">Чеків ще немає</div>';
+  }
+
+  // ---------- отчеты ----------
+  async function showX() {
+    try {
+      document.querySelector('#xModal .ok-line').textContent = 'Без закриття зміни';
+      document.querySelector('#xModal h3').textContent = 'X-звіт';
+      const j = await api('/api/report/x');
+      $('#xBody').innerHTML = `
+        <div class="kv"><span>Відкрита</span><b>${new Date(j.shift.opened_at).toLocaleString('uk-UA')}</b></div>
+        <div class="kv"><span>Чеків продажу</span><b>${j.count}</b></div>
+        <div class="kv"><span>Готівка</span><b>${money(j.cash_sales)}</b></div>
+        <div class="kv"><span>Картка</span><b>${money(j.card_sales)}</b></div>
+        <hr>
+        <div class="kv"><span>Повернень</span><b>${j.returns}</b></div>
+        <div class="kv"><span>Повернення готівка / картка</span><b>${money(j.cash_returns)} / ${money(j.card_returns)}</b></div>
+        <div class="tot"><span>Разом</span><b>${money(j.total)}</b></div>`;
+      openModal('#xModal');
+    } catch (e) { toast(e.message); }
+  }
+
+  async function closeShift() {
+    if (!confirm('Закрити зміну? Це сформує Z-звіт.')) return;
+    try {
+      document.querySelector('#xModal .ok-line').textContent = 'Зміна закрита';
+      document.querySelector('#xModal h3').textContent = 'Z-звіт';
+      const j = await api('/api/shift/close', { method: 'POST', body: {} });
+      const z = j.z;
+      $('#xBody').innerHTML = `
+        <div class="kv"><span>Z-звіт</span><b>${esc(z.fiscal_number)}</b></div>
+        <div class="kv"><span>Чеків</span><b>${z.count}</b></div>
+        <div class="kv"><span>Готівка</span><b>${money(z.cash_sales)}</b></div>
+        <div class="kv"><span>Картка</span><b>${money(z.card_sales)}</b></div>
+        <div class="kv"><span>Повернень</span><b>${z.returns}</b></div>
+        <div class="tot"><span>Разом</span><b>${money(z.total)}</b></div>`;
+      openModal('#xModal');
+      state.shift = null; state.receipts = [];
+      show('closed');
+    } catch (e) { toast(e.message); }
+  }
+
+  // ---------- модалки ----------
+  const openModal = (sel) => $(sel).classList.add('on');
+  const closeModals = () => document.querySelectorAll('.modal.on').forEach((m) => m.classList.remove('on'));
+
+  // ---------- события ----------
+  document.addEventListener('click', async (e) => {
+    const t = e.target;
+    const card = t.closest('.card'); if (card) return add(card.dataset.id);
+    const inc = t.closest('[data-inc]'); if (inc) return add(inc.dataset.inc);
+    const decBtn = t.closest('[data-dec]'); if (decBtn) return dec(decBtn.dataset.dec);
+    const p = t.closest('[data-p]'); if (p) { state.payment = p.dataset.p; drawCart(); return; }
+    if (t.closest('[data-pay]')) { closeModals(); return pay(); }
+    const g = t.closest('[data-g]'); if (g) { state.group = g.dataset.g; drawCatalog(); return; }
+    if (t.closest('[data-close]')) return closeModals();
+
+    if (t.id === 'xBtn') return showX();
+    if (t.id === 'zBtn') return closeShift();
+    if (t.id === 'rcptBtn') { drawList(); openModal('#listModal'); return; }
+    if (t.id === 'mOpen') { drawCart(); openModal('#cartModal'); return; }
+    if (t.id === 'logoutBtn') return logout();
+    if (t.id === 'rcptPrint') return printReceipt();
+
+    const ret = t.closest('[data-ret]');
+    if (ret) {
+      if (!confirm('Повернути цей чек повністю?')) return;
+      try {
+        const r = await api(`/api/receipts/${ret.dataset.ret}/return`, { method: 'POST', body: {} });
+        closeModals();
+        await refreshShift();
+        showReceipt(r.receipt, 'return');
+      } catch (err) { toast(err.message); }
+    }
+  });
+
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'q') { state.q = e.target.value; drawGrid(); }
+    if (e.target.matches('[data-disc]')) {
+      const v = Math.max(0, Math.min(100, Math.floor(Number(e.target.value) || 0)));
+      state.discount = v;
+      drawCart();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModals(); });
+
+  const hdr = document.getElementById('hdr');
+  const setH = () => document.documentElement.style.setProperty('--hh', (hdr ? hdr.offsetHeight : 0) + 'px');
+  if (hdr) new ResizeObserver(setH).observe(hdr);
+
+  // ---------- старт ----------
+  (async () => {
+    localStorage.removeItem(LS); // демо: не тримаємо вхід між перезавантаженнями
+    if (!state.token) return show('login');
+    try {
+      const me = await api('/api/shift/current');
+      // сессия живая? подтянем профиль из /api/me-подобного ответа
+      // проще: пробуем загрузить каталог, а имя возьмём из /api/whoami
+      const who = await api('/api/whoami');
+      state.cashier = who.cashier; state.point = who.point;
+      if (who.mode === 'real') {
+        $('#demoBar').textContent = 'Checkbox підключено · фіскальні чеки';
+        $('#demoBar').style.background = '#1B7A46';
+      }
+      hdr && setH();
+      await enterApp(me.shift);
+    } catch (e) {
+      logout(true);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
